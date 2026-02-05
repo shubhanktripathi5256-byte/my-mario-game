@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>My Mario Game</title>
+<title>Runner Game</title>
 
 <style>
   body {
@@ -41,7 +41,7 @@
   #gameOver {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.6);
     display: none;
     align-items: center;
     justify-content: center;
@@ -51,8 +51,7 @@
   }
 
   #gameOver small {
-    font-size: 20px;
-    margin-top: 10px;
+    font-size: 18px;
   }
 </style>
 </head>
@@ -66,7 +65,7 @@
 
 <div id="gameOver">
   GAME OVER 😵
-  <small>Refresh to Restart</small>
+  <small>Refresh to restart</small>
 </div>
 
 <script>
@@ -79,62 +78,66 @@
   let gameOver = false;
   let musicStarted = false;
 
-  // JUMP + START MUSIC
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowUp" && !jumping && !gameOver) {
+  function jump() {
+    if (jumping || gameOver) return;
 
-      if (!musicStarted) {
-        music.play().catch(() => {});
-        musicStarted = true;
-      }
-
-      jumping = true;
-
-      let up = setInterval(() => {
-        if (y >= 180) {
-          clearInterval(up);
-
-          let down = setInterval(() => {
-            if (y <= 60) {
-              clearInterval(down);
-              jumping = false;
-            }
-            y -= 6;
-            player.style.bottom = y + "px";
-          }, 20);
-        }
-
-        y += 6;
-        player.style.bottom = y + "px";
-      }, 20);
+    if (!musicStarted) {
+      music.play().catch(() => {});
+      musicStarted = true;
     }
+
+    jumping = true;
+
+    let up = setInterval(() => {
+      if (y >= 180) {
+        clearInterval(up);
+        let down = setInterval(() => {
+          if (y <= 60) {
+            clearInterval(down);
+            jumping = false;
+          }
+          y -= 6;
+          player.style.bottom = y + "px";
+        }, 20);
+      }
+      y += 6;
+      player.style.bottom = y + "px";
+    }, 20);
+  }
+
+  // PC control
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") jump();
   });
 
-  // CREATE OBSTACLES
+  // Mobile control (SAFE)
+  document.addEventListener("touchstart", () => {
+    jump();
+  });
+
   function createObstacle() {
     if (gameOver) return;
 
-    const obstacle = document.createElement("div");
-    obstacle.classList.add("obstacle");
-    document.body.appendChild(obstacle);
+    const obs = document.createElement("div");
+    obs.className = "obstacle";
+    document.body.appendChild(obs);
 
     let x = window.innerWidth;
-    obstacle.style.left = x + "px";
+    obs.style.left = x + "px";
 
     const move = setInterval(() => {
       if (gameOver) {
         clearInterval(move);
-        obstacle.remove();
+        obs.remove();
         return;
       }
 
       x -= 6;
-      obstacle.style.left = x + "px";
+      obs.style.left = x + "px";
 
       const p = player.getBoundingClientRect();
-      const o = obstacle.getBoundingClientRect();
+      const o = obs.getBoundingClientRect();
 
-      // COLLISION
       if (
         p.right > o.left &&
         p.left < o.right &&
@@ -149,7 +152,7 @@
 
       if (x < -50) {
         clearInterval(move);
-        obstacle.remove();
+        obs.remove();
       }
     }, 20);
 
